@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完全オリジナル 英検5級 模擬試験 ver.5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap');
+        
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #f3f4f6; color: #1f2937; padding-bottom: 60px; }
+        .serif { font-family: 'Noto Serif JP', serif; }
+        
+        .page-section { display: none; background: white; max-width: 800px; margin: 20px auto; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-radius: 8px; }
+        .page-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .question-box { margin-bottom: 1.5rem; border-bottom: 1px dashed #e5e7eb; padding-bottom: 1rem; }
+        .choices { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem; }
+        .choice-label { display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 1px solid #d1d5db; border-radius: 4px; transition: all 0.2s; background: white; }
+        .choice-label:hover { background-color: #f3f4f6; }
+        input[type="radio"]:checked + span { font-weight: bold; color: #0f766e; }
+        input[type="radio"]:checked { accent-color: #0f766e; }
+        
+        @media print {
+            body { background: none; margin: 0; padding: 0; font-size: 11pt; }
+            .page-section { display: block !important; box-shadow: none; margin: 0; padding: 0; border-radius: 0; page-break-after: always; }
+            .no-print { display: none !important; }
+            .question-box { border-bottom: none; margin-bottom: 1rem; page-break-inside: avoid; }
+            h1, h2, h3 { page-break-after: avoid; }
+            .choices { display: block; }
+            .choice-label { border: none; padding: 0.2rem 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print bg-teal-600 text-white p-3 sticky top-0 z-50 shadow-md flex justify-between items-center flex-wrap gap-2">
+        <h1 class="text-lg md:text-xl font-bold">英検5級 模擬試験（完全オリジナル ver.5）</h1>
+        <div class="flex items-center gap-4">
+            <select id="page-selector" onchange="changePage(this.value)" class="text-black p-1 rounded text-sm max-w-[120px] md:max-w-none">
+                <option value="page-start">トップ</option>
+                <option value="page-reading-1">筆記 大問1</option>
+                <option value="page-reading-2">筆記 大問2</option>
+                <option value="page-reading-3">筆記 大問3</option>
+                <option value="page-listening-1">リスニング 第1部</option>
+                <option value="page-listening-2">リスニング 第2部</option>
+                <option value="page-listening-3">リスニング 第3部</option>
+            </select>
+            <div id="timer-display" class="font-mono text-lg md:text-xl hidden bg-teal-800 px-2 py-1 rounded">25:00</div>
+        </div>
+    </div>
+
+    <div id="page-start" class="page-section active text-center">
+        <h1 class="text-3xl font-bold mb-4 serif">実用英語技能検定 5級 模擬試験 ver.5</h1>
+        <div class="bg-teal-50 p-4 rounded-lg text-left inline-block max-w-lg mb-6 shadow-inner">
+            <ul class="list-disc list-inside space-y-2 text-teal-900">
+                <li><strong>完全新作：</strong>これまでのバージョンと被らない、完全オリジナルの新作問題です。</li>
+                <li>筆記試験（リーディング）：25分</li>
+                <li>リスニングテスト：約20分（自動再生）</li>
+                <li>中断・再開機能、手動ページ移動、復習機能搭載</li>
+                <li>※リスニングは端末内蔵の高音質音声を自動で選択し、ナチュラルに再生します。</li>
+            </ul>
+        </div>
+        <br>
+        <button onclick="startReading()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transform transition hover:scale-105">
+            リーディングテストを開始する
+        </button>
+        <div class="mt-8 pt-4 border-t border-gray-200">
+            <button onclick="clearState()" class="text-sm text-gray-500 hover:text-red-500 underline">保存データを消去して最初からやり直す</button>
+        </div>
+    </div>
+
+    <div id="page-reading-1" class="page-section serif">
+        <h2 class="text-xl font-bold mb-4 border-b-2 border-black pb-2 flex justify-between">
+            <span>1 次の(1)から(15)までの（　　）に入れるのに最も適切なものを選びなさい。</span>
+            <span class="text-sm text-gray-500 font-normal no-print">筆記 1/3</span>
+        </h2>
+        <div id="q1-container"></div>
+        <div class="no-print text-right mt-6">
+            <button onclick="changePage('page-reading-2')" class="bg-gray-800 text-white px-6 py-2 rounded shadow hover:bg-gray-700">大問2へ進む ＞</button>
+        </div>
+    </div>
+
+    <div id="page-reading-2" class="page-section serif">
+        <h2 class="text-xl font-bold mb-4 border-b-2 border-black pb-2 flex justify-between">
+            <span>2 次の(16)から(20)までの会話について、（　　）に入れるのに最も適切なものを選びなさい。</span>
+            <span class="text-sm text-gray-500 font-normal no-print">筆記 2/3</span>
+        </h2>
+        <div id="q2-container"></div>
+        <div class="no-print flex justify-between mt-6">
+            <button onclick="changePage('page-reading-1')" class="bg-gray-400 text-white px-6 py-2 rounded shadow hover:bg-gray-500">＜ 大問1へ戻る</button>
+            <button onclick="changePage('page-reading-3')" class="bg-gray-800 text-white px-6 py-2 rounded shadow hover:bg-gray-700">大問3へ進む ＞</button>
+        </div>
+    </div>
+
+    <div id="page-reading-3" class="page-section serif">
+        <h2 class="text-xl font-bold mb-4 border-b-2 border-black pb-2 flex justify-between">
+            <span>3 次の(21)から(25)までの日本文の意味を表すように①から④までを並べかえて（　　）の中に入れなさい。そして、1番目と3番目にくるものの最も適切な組合せを選びなさい。</span>
+            <span class="text-sm text-gray-500 font-normal no-print">筆記 3/3</span>
+        </h2>
+        <div id="q3-container"></div>
+        <div class="no-print flex justify-between mt-6">
+            <button onclick="changePage('page-reading-2')" class="bg-gray-400 text-white px-6 py-2 rounded shadow hover:bg-gray-500">＜ 大問2へ戻る</button>
+            <button onclick="finishReading()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 py-3 rounded-full shadow-lg transform transition hover:scale-105">リーディングを終了して採点</button>
+        </div>
+    </div>
+
+    <div id="page-reading-result" class="page-section text-center">
+        <h2 class="text-3xl font-bold mb-4">リーディングテスト終了</h2>
+        <p class="text-xl mb-4">あなたの得点: <span id="reading-score" class="text-teal-600 font-bold text-4xl">0</span> / 25</p>
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 p-4 mb-6 text-left shadow-sm">
+            <p class="font-bold text-lg mb-2">🔊 続いて、リスニングテストを行います。</p>
+            <p>本番同様、問題は<strong>2回ずつ</strong>読まれ、それぞれ<strong>10秒の解答時間</strong>が自動で設けられます。<br>
+            音量に注意して、準備ができたら開始ボタンを押してください。</p>
+        </div>
+        <button id="btn-start-listening" onclick="startListening()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg">
+            リスニングテストを開始する
+        </button>
+    </div>
+
+    <div id="page-listening-1" class="page-section serif">
+        <h2 class="text-xl font-bold mb-4 border-b-2 border-black pb-2 flex justify-between">
+            <span>第1部 イラストを参考にしながら英文と応答を聞き、最も適切な応答を選びなさい。</span>
+            <span class="text-sm text-gray-500 font-normal no-print">リス 1/3</span>
+        </h2>
+        <p class="mb-4 text-sm text-gray-600 no-print">※状況を表す絵文字を参考にしてください。音声で読まれる選択肢から正解を選びます。</p>
+        <div id="l1-container"></div>
+    </div>
+
+    <div id="page-listening-2" class="page-section serif">
+        <h2 class="text-xl font-bold mb-4 border-b-2 border-black pb-2 flex justify-between">
+            <span>第2部 対話と質問を聞き、その答えとして最も適切なものを選びなさい。</span>
+            <span class="text-sm text-gray-500 font-normal no-print">リス 2/3</span>
+        </h2>
+        <div id="l2-container"></div>
+    </div>
+
+    <div id="page-listening-3" class="page-section serif">
+        <h2 class="text-xl font-bold mb-4 border-b-2 border-black pb-2 flex justify-between">
+            <span>第3部 三つの英文を聞き、その中から絵の内容を最もよく表しているものを選びなさい。</span>
+            <span class="text-sm text-gray-500 font-normal no-print">リス 3/3</span>
+        </h2>
+        <p class="mb-4 text-sm text-gray-600 no-print">※状況を表す絵文字を参考に、音声で読まれる英文から正解を選びます。</p>
+        <div id="l3-container"></div>
+    </div>
+
+    <div id="page-final-result" class="page-section text-center">
+        <h2 class="text-3xl font-bold mb-6">全テスト終了 お疲れ様でした！</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-blue-50 p-6 rounded-lg shadow border border-blue-100">
+                <h3 class="font-bold text-gray-600">リーディング</h3>
+                <p class="text-3xl font-bold text-blue-600 mt-2"><span id="final-reading-score">0</span><span class="text-lg">/25</span></p>
+            </div>
+            <div class="bg-teal-50 p-6 rounded-lg shadow border border-teal-100">
+                <h3 class="font-bold text-gray-600">リスニング</h3>
+                <p class="text-3xl font-bold text-teal-600 mt-2"><span id="final-listening-score">0</span><span class="text-lg">/25</span></p>
+            </div>
+            <div class="bg-red-50 p-6 rounded-lg shadow border border-red-100">
+                <h3 class="font-bold text-gray-600">総合得点</h3>
+                <p class="text-4xl font-bold text-red-600 mt-2"><span id="total-score">0</span><span class="text-xl">/50</span></p>
+            </div>
+        </div>
+        <p class="text-gray-600 mb-8">※合格ラインは通常、正答率6割程度（30点前後）が目安となります。</p>
+        
+        <button onclick="generateReview()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg w-full max-w-md mx-auto block mb-4">
+            📝 間違えた問題を復習する
+        </button>
+        <button onclick="clearState()" class="text-gray-500 hover:text-gray-800 underline text-sm mt-4">データをリセットして最初からやり直す</button>
+    </div>
+
+    <div id="page-review" class="page-section">
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <h2 class="text-2xl font-bold text-teal-800">復習ノート（間違えた問題）</h2>
+            <button onclick="changePage('page-final-result')" class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm">結果へ戻る</button>
+        </div>
+        <div id="review-container" class="space-y-6"></div>
+    </div>
+
+    <script>
+        const readingData = {
+            part1: [
+                { q: "We study (　　　) in this room.", choices: ["math", "lunch", "table", "window"], a: 0 },
+                { q: "A: Is your father tall?\nB: Yes, (　　　) is.", choices: ["he", "she", "it", "they"], a: 0 },
+                { q: "Please wash your (　　　) before dinner.", choices: ["hands", "books", "bikes", "shoes"], a: 0 },
+                { q: "I want to buy a new (　　　) for winter.", choices: ["coat", "apple", "clock", "juice"], a: 0 },
+                { q: "A: (　　　) color is your bag?\nB: It's blue.", choices: ["What", "Who", "When", "Where"], a: 0 },
+                { q: "That girl is my sister. (　　　) name is Yuka.", choices: ["Her", "His", "My", "Your"], a: 0 },
+                { q: "A: Are you free on Sunday?\nB: Sorry, I am (　　　).", choices: ["busy", "happy", "short", "easy"], a: 0 },
+                { q: "Ken and Tom (　　　) soccer in the park now.", choices: ["are playing", "is playing", "playing", "plays"], a: 0 },
+                { q: "A: Do you have a pet?\nB: Yes, I have a (　　　).", choices: ["rabbit", "bus", "tree", "piano"], a: 0 },
+                { q: "A: Let's (　　　) a song together.\nB: All right.", choices: ["sing", "sings", "singing", "sang"], a: 0 },
+                { q: "I usually go to the library (　　　) bicycle.", choices: ["by", "on", "at", "for"], a: 0 },
+                { q: "A: (　　　) do you play tennis?\nB: In the park.", choices: ["Where", "When", "Who", "What"], a: 0 },
+                { q: "My brother (　　　) to school on Sundays.", choices: ["doesn't go", "don't go", "isn't go", "aren't go"], a: 0 },
+                { q: "Look at (　　　) birds. They are very cute.", choices: ["those", "this", "that", "there"], a: 0 },
+                { q: "Emi is from Canada. I like (　　　) very much.", choices: ["her", "she", "hers", "him"], a: 0 }
+            ],
+            part2: [
+                { q: "A: Good morning, Mr. Smith.\nB: (　　　)", choices: ["Good morning.", "See you.", "Thank you.", "You're welcome."], a: 0 },
+                { q: "A: How much is this notebook?\nB: (　　　)", choices: ["It's 100 yen.", "It's mine.", "In the bag.", "At school."], a: 0 },
+                { q: "A: Do you want some water?\nB: (　　　)", choices: ["Yes, please.", "Yes, I can.", "I'm a student.", "I like cats."], a: 0 },
+                { q: "A: Can I use this dictionary?\nB: (　　　)", choices: ["Sure.", "It's red.", "I'm fine.", "See you later."], a: 0 },
+                { q: "A: Thank you for the present.\nB: (　　　)", choices: ["You're welcome.", "Good night.", "I am ten.", "Here you are."], a: 0 }
+            ],
+            part3: [
+                { q: "あれは大きな動物園です。\n( ① a　② big　③ is　④ that ) zoo.", choices: ["4 - 3", "4 - 1", "1 - 3", "3 - 2"], correctSequence: [4, 3, 1, 2], a: 1 }, 
+                { q: "私は日曜日にはテレビを見ません。\nI ( ① watch　② don't　③ on　④ TV ) Sundays.", choices: ["2 - 3", "1 - 4", "2 - 4", "4 - 3"], correctSequence: [2, 1, 4, 3], a: 2 }, 
+                { q: "あなたのお母さんは料理が上手ですか。\n( ① mother　② your　③ cook　④ does ) well?", choices: ["4 - 1", "2 - 3", "4 - 3", "1 - 2"], correctSequence: [4, 2, 1, 3], a: 0 }, 
+                { q: "その男の子たちは公園で走っています。\nThe boys ( ① running　② the park　③ are　④ in ).", choices: ["1 - 4", "3 - 4", "3 - 2", "1 - 2"], correctSequence: [3, 1, 4, 2], a: 1 }, 
+                { q: "これは私の好きな本です。\nThis ( ① favorite　② is　③ book　④ my ).", choices: ["2 - 3", "4 - 1", "2 - 1", "4 - 3"], correctSequence: [2, 4, 1, 3], a: 2 } 
+            ]
+        };
+
+        const listeningData = {
+            part1: [
+                { emoji: "🖐️💦", choices: 3, a: 1, script: [ { t:"Please wash your hands." }, { t:"1. Yes, I do." }, { t:"2. OK, Mom." }, { t:"3. I like it." } ] },
+                { emoji: "🔑❓", choices: 3, a: 0, script: [ { t:"Where is my key?" }, { t:"1. On the desk." }, { t:"2. It's blue." }, { t:"3. Thank you." } ] },
+                { emoji: "🧥", choices: 3, a: 0, script: [ { t:"Is this your coat?" }, { t:"1. Yes, it is." }, { t:"2. I'm fine." }, { t:"3. In the morning." } ] },
+                { emoji: "👨‍🌾", choices: 3, a: 0, script: [ { t:"Who is that man?" }, { t:"1. He is a farmer." }, { t:"2. By bus." }, { t:"3. I have a pen." } ] },
+                { emoji: "🎨", choices: 3, a: 0, script: [ { t:"What color do you like?" }, { t:"1. Yellow." }, { t:"2. A book." }, { t:"3. At five." } ] },
+                { emoji: "📷", choices: 3, a: 1, script: [ { t:"Do you have a camera?" }, { t:"1. Yes, I can." }, { t:"2. No, I don't." }, { t:"3. It's a camera." } ] },
+                { emoji: "🏃‍♂️", choices: 3, a: 2, script: [ { t:"Can he run fast?" }, { t:"1. He is my brother." }, { t:"2. I play tennis." }, { t:"3. Yes, he can." } ] },
+                { emoji: "🗓️", choices: 3, a: 0, script: [ { t:"When is the school festival?" }, { t:"1. In October." }, { t:"2. A festival." }, { t:"3. Nice to meet you." } ] },
+                { emoji: "🐱", choices: 3, a: 0, script: [ { t:"Are you looking at the cat?" }, { t:"1. Yes, I am." }, { t:"2. Yes, he does." }, { t:"3. Yes, we can." } ] },
+                { emoji: "🙋‍♀️", choices: 3, a: 0, script: [ { t:"How are you, Lisa?" }, { t:"1. I'm fine." }, { t:"2. I'm twelve." }, { t:"3. I'm from Canada." } ] }
+            ],
+            part2: [
+                { choices: ["Her homework.", "Playing a game.", "Reading a book.", "Watching TV."], a: 0, script: [ { t:"Let's play a game." }, { t:"Sorry, I'm doing my homework." }, { t:"Question: What is the girl doing?" } ] },
+                { choices: ["At six.", "At seven.", "At eight.", "At nine."], a: 1, script: [ { t:"What time do you get up, Yuta?" }, { t:"I usually get up at seven." }, { t:"Question: What time does Yuta get up?" } ] },
+                { choices: ["Spring.", "Summer.", "Fall.", "Winter."], a: 3, script: [ { t:"Do you like summer, Emi?" }, { t:"No, I like winter. I like skiing." }, { t:"Question: What season does Emi like?" } ] },
+                { choices: ["To the park.", "To the library.", "To the hospital.", "To the supermarket."], a: 3, script: [ { t:"Where are you going, Dad?" }, { t:"I'm going to the supermarket." }, { t:"Question: Where is the man going?" } ] },
+                { choices: ["A nurse.", "A doctor.", "A teacher.", "A singer."], a: 2, script: [ { t:"Is your mother a nurse?" }, { t:"No, she is a teacher." }, { t:"Question: What is the girl's mother?" } ] }
+            ],
+            part3: [
+                { emoji: "👦 🚲", choices: 3, a: 1, script: [ { t:"1. The boy is reading." }, { t:"2. The boy is riding a bike." }, { t:"3. The boy is swimming." } ] },
+                { emoji: "👧 🍽️", choices: 3, a: 0, script: [ { t:"1. The girl is eating lunch." }, { t:"2. The girl is studying math." }, { t:"3. The girl is taking a picture." } ] },
+                { emoji: "👨 🎸", choices: 3, a: 2, script: [ { t:"1. He is playing soccer." }, { t:"2. He is playing the piano." }, { t:"3. He is playing the guitar." } ] },
+                { emoji: "👩 🪟", choices: 3, a: 0, script: [ { t:"1. The woman is opening the window." }, { t:"2. The woman is making a cake." }, { t:"3. The woman is walking in the park." } ] },
+                { emoji: "🐕 🛋️", choices: 3, a: 0, script: [ { t:"1. The dog is sleeping on the sofa." }, { t:"2. The dog is drinking water." }, { t:"3. The dog is running fast." } ] },
+                { emoji: "👦 ✍️", choices: 3, a: 1, script: [ { t:"1. The boy is jumping." }, { t:"2. The boy is writing a letter." }, { t:"3. The boy is washing the car." } ] },
+                { emoji: "☔ 🐸", choices: 3, a: 1, script: [ { t:"1. It is sunny." }, { t:"2. It is rainy." }, { t:"3. It is snowy." } ] },
+                { emoji: "👧 🧢", choices: 3, a: 0, script: [ { t:"1. She is wearing a hat." }, { t:"2. She is cooking dinner." }, { t:"3. She is looking at a clock." } ] },
+                { emoji: "👨 🧹", choices: 3, a: 0, script: [ { t:"1. The man is cleaning the room." }, { t:"2. The man is listening to music." }, { t:"3. The man is swimming in the pool." } ] },
+                { emoji: "🕰️ 10:00", choices: 3, a: 2, script: [ { t:"1. It is eight o'clock." }, { t:"2. It is nine o'clock." }, { t:"3. It is ten o'clock." } ] }
+            ]
+        };
+
+        let userAnswers = {};
+        let currentPhase = 'start'; 
+        let currentReadingTime = 25 * 60;
+        let timerInterval;
+
+        document.addEventListener('change', function(e) {
+            if(e.target.type === 'radio') {
+                userAnswers[e.target.name] = e.target.value;
+                saveState();
+            }
+        });
+
+        function saveState() {
+            if (currentPhase === 'final') return; 
+            const activePage = document.querySelector('.page-section.active');
+            const state = {
+                answers: userAnswers,
+                timeLeft: currentReadingTime,
+                page: activePage ? activePage.id : 'page-start',
+                phase: currentPhase
+            };
+            localStorage.setItem('eiken5_mock_v5_state', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('eiken5_mock_v5_state');
+            if (saved) {
+                const state = JSON.parse(saved);
+                if (state.phase !== 'start' && state.phase !== 'final' && confirm('前回の解答データが残っています。続きから再開しますか？\n（キャンセルを押すと最初からになります）')) {
+                    userAnswers = state.answers || {};
+                    currentReadingTime = state.timeLeft || (25 * 60);
+                    currentPhase = state.phase;
+                    
+                    for (const [name, value] of Object.entries(userAnswers)) {
+                        const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+                        if (radio) radio.checked = true;
+                    }
+                    
+                    let targetPage = state.page;
+                    if (currentPhase === 'listening') {
+                        targetPage = 'page-reading-result';
+                        currentPhase = 'listening_wait';
+                    }
+                    
+                    changePage(targetPage);
+                    if (currentPhase === 'reading') {
+                        document.getElementById('timer-display').classList.remove('hidden');
+                        startTimer();
+                    }
+                } else {
+                    localStorage.removeItem('eiken5_mock_v5_state');
+                }
+            }
+        }
+
+        function clearState() {
+            if(confirm('すべての解答データを削除して最初からやり直しますか？')) {
+                localStorage.removeItem('eiken5_mock_v5_state');
+                location.reload();
+            }
+        }
+
+        function renderQuestions() {
+            const createOptions = (name, choices) => choices.map((c, i) => 
+                `<label class="choice-label"><input type="radio" name="${name}" value="${i}" class="mr-2"><span>${i+1}. ${c}</span></label>`
+            ).join('');
+
+            document.getElementById('q1-container').innerHTML = readingData.part1.map((q, i) => 
+                `<div class="question-box bg-white p-4 rounded shadow-sm"><p class="mb-3 font-bold text-gray-800">(${i+1}) ${q.q.replace(/\n/g, '<br>')}</p><div class="choices">${createOptions(`r1_${i}`, q.choices)}</div></div>`
+            ).join('');
+            
+            document.getElementById('q2-container').innerHTML = readingData.part2.map((q, i) => 
+                `<div class="question-box bg-white p-4 rounded shadow-sm"><p class="mb-3 font-bold text-gray-800">(${i+16}) ${q.q.replace(/\n/g, '<br>')}</p><div class="choices">${createOptions(`r2_${i}`, q.choices)}</div></div>`
+            ).join('');
+
+            document.getElementById('q3-container').innerHTML = readingData.part3.map((q, i) => 
+                `<div class="question-box bg-white p-4 rounded shadow-sm"><p class="mb-3 font-bold text-gray-800">(${i+21}) ${q.q.replace(/\n/g, '<br>')}</p><div class="choices">${createOptions(`r3_${i}`, q.choices)}</div></div>`
+            ).join('');
+
+            document.getElementById('l1-container').innerHTML = listeningData.part1.map((q, i) => 
+                `<div class="question-box bg-white border border-gray-200 p-4 rounded shadow-sm"><p class="mb-2 font-bold text-lg text-teal-800 border-b pb-2">No. ${i+1}</p><div class="text-6xl text-center my-6">${q.emoji}</div><div class="choices justify-center">${createOptions(`l1_${i}`, ['1', '2', '3'])}</div></div>`
+            ).join('');
+
+            document.getElementById('l2-container').innerHTML = listeningData.part2.map((q, i) => 
+                `<div class="question-box bg-white border border-gray-200 p-4 rounded shadow-sm"><p class="mb-2 font-bold text-lg text-teal-800 border-b pb-2">No. ${i+11}</p><div class="choices flex-col mt-4">${createOptions(`l2_${i}`, q.choices)}</div></div>`
+            ).join('');
+
+            document.getElementById('l3-container').innerHTML = listeningData.part3.map((q, i) => 
+                `<div class="question-box bg-white border border-gray-200 p-4 rounded shadow-sm"><p class="mb-2 font-bold text-lg text-teal-800 border-b pb-2">No. ${i+16}</p><div class="text-6xl text-center my-6">${q.emoji}</div><div class="choices justify-center">${createOptions(`l3_${i}`, ['1', '2', '3'])}</div></div>`
+            ).join('');
+        }
+
+        function changePage(pageId) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if(target) target.classList.add('active');
+            
+            const selector = document.getElementById('page-selector');
+            if (selector.querySelector(`option[value="${pageId}"]`)) selector.value = pageId;
+
+            window.scrollTo(0, 0);
+            saveState();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            const display = document.getElementById('timer-display');
+            const updateDisplay = () => {
+                const m = Math.floor(currentReadingTime / 60).toString().padStart(2, '0');
+                const s = (currentReadingTime % 60).toString().padStart(2, '0');
+                display.innerText = `${m}:${s}`;
+            };
+            
+            updateDisplay();
+            timerInterval = setInterval(() => {
+                currentReadingTime--;
+                updateDisplay();
+                if(currentReadingTime % 5 === 0) saveState();
+                
+                if (currentReadingTime <= 0) {
+                    clearInterval(timerInterval);
+                    alert("時間です。リーディングテストを終了します。");
+                    finishReading();
+                }
+            }, 1000);
+        }
+
+        function startReading() {
+            currentPhase = 'reading';
+            changePage('page-reading-1');
+            document.getElementById('timer-display').classList.remove('hidden');
+            startTimer();
+        }
+
+        function finishReading() {
+            clearInterval(timerInterval);
+            document.getElementById('timer-display').classList.add('hidden');
+            currentPhase = 'listening_wait';
+            
+            let readingScore = 0;
+            readingData.part1.forEach((q, i) => { if (userAnswers[`r1_${i}`] == q.a) readingScore++; });
+            readingData.part2.forEach((q, i) => { if (userAnswers[`r2_${i}`] == q.a) readingScore++; });
+            readingData.part3.forEach((q, i) => { if (userAnswers[`r3_${i}`] == q.a) readingScore++; });
+
+            document.getElementById('reading-score').innerText = readingScore;
+            changePage('page-reading-result');
+        }
+
+        let synth = window.speechSynthesis;
+        let audioQueue = [];
+        let currentVoiceJa = null;
+        let currentVoiceEn = null;
+
+        function initVoices() {
+            const voices = synth.getVoices();
+            // なるべく高品質な標準音声を選択するロジック
+            currentVoiceJa = voices.find(v => v.lang === 'ja-JP' && (v.name.includes('Google') || v.name.includes('Siri') || v.name.includes('Premium'))) || voices.find(v => v.lang === 'ja-JP');
+            currentVoiceEn = voices.find(v => (v.lang === 'en-US' || v.lang === 'en-GB') && (v.name.includes('Google') || v.name.includes('Siri'))) || voices.find(v => v.lang.startsWith('en'));
+        }
+        if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = initVoices;
+
+        function startListening() {
+            const btn = document.getElementById('btn-start-listening');
+            btn.disabled = true;
+            btn.innerText = "音声準備中...";
+            currentPhase = 'listening';
+            initVoices();
+            
+            // iOS等の自動再生ブロック解除用
+            const unlock = new SpeechSynthesisUtterance('');
+            unlock.volume = 0;
+            synth.speak(unlock);
+
+            setTimeout(() => {
+                buildListeningQueue();
+                changePage('page-listening-1');
+                playNextAudio();
+            }, 500);
+        }
+
+        function speakWebSpeech(text, lang, callback) {
+            if (!synth) { callback(); return; }
+            const ut = new SpeechSynthesisUtterance(text);
+            
+            if (lang === 'en') {
+                ut.voice = currentVoiceEn;
+                ut.lang = 'en-US';
+                ut.rate = 0.85; // 英語は聞き取りやすく少しゆっくり
+                ut.pitch = 1.0;
+            } else {
+                ut.voice = currentVoiceJa;
+                ut.lang = 'ja-JP';
+                ut.rate = 0.95; // 日本語は機械っぽさを消すため少し落ち着かせる
+                ut.pitch = 1.05; 
+            }
+            
+            ut.onend = callback;
+            ut.onerror = callback; // エラー時も進行を止めない
+            synth.speak(ut);
+        }
+
+        function buildListeningQueue() {
+            audioQueue = [];
+            // 自然な「間」を作るために日本語には読点（、）を多めに配置
+            const addIntro = (text) => audioQueue.push({ type: 'speech', lang: 'ja', text: text });
+            const addWait = (ms) => audioQueue.push({ type: 'wait', ms: ms });
+            const addPageChange = (pageId) => audioQueue.push({ type: 'action', fn: () => changePage(pageId) });
+
+            addIntro("ただいまから、5級、リスニングテストを行います。このテストには、第1部から、第3部まであります。英文はすべて、二度ずつ読まれます。");
+            
+            // Part 1
+            addIntro("では、第1部のテストから始めます。問題は、ナンバーワンから、ナンバーテンまで10題で、解答時間は、それぞれ10秒です。");
+            listeningData.part1.forEach((q, i) => {
+                audioQueue.push({ type: 'speech', lang: 'en', text: `Number ${i+1}.` }); 
+                for(let k=0; k<2; k++){
+                    q.script.forEach(s => audioQueue.push({ type: 'speech', lang: 'en', text: s.t }));
+                    addWait(1000);
+                }
+                addWait(10000); 
+            });
+
+            // Part 2
+            addPageChange('page-listening-2');
+            addIntro("続いて、第2部です。これは、対話を聞き、その質問に対して、最も適切な答えを選ぶ形式です。対話と質問は、それぞれ二度くり返されます。問題は、11から15まで5題で、解答時間はそれぞれ10秒です。では、始めます。");
+            listeningData.part2.forEach((q, i) => {
+                audioQueue.push({ type: 'speech', lang: 'en', text: `Number ${i+11}.` });
+                for(let k=0; k<2; k++){
+                    q.script.forEach(s => audioQueue.push({ type: 'speech', lang: 'en', text: s.t }));
+                    addWait(1000);
+                }
+                addWait(10000);
+            });
+
+            // Part 3
+            addPageChange('page-listening-3');
+            addIntro("続いて、第3部です。これは、絵の内容を、最もよく表しているものを、放送される3つの英文の中から、一つずつ選ぶ形式です。英文は二度くり返されます。問題は、16から25まで10題で、解答時間はそれぞれ10秒です。では、始めます。");
+            listeningData.part3.forEach((q, i) => {
+                audioQueue.push({ type: 'speech', lang: 'en', text: `Number ${i+16}.` });
+                for(let k=0; k<2; k++){
+                    q.script.forEach(s => audioQueue.push({ type: 'speech', lang: 'en', text: s.t }));
+                    addWait(1000);
+                }
+                addWait(10000);
+            });
+
+            addIntro("では、時間です。筆記用具を置いて、答えの記入をやめてください。これにて試験終了となります。");
+            audioQueue.push({ type: 'action', fn: finishListening });
+        }
+
+        function playNextAudio() {
+            if (audioQueue.length === 0) return;
+            const item = audioQueue.shift();
+
+            if (item.type === 'speech') {
+                speakWebSpeech(item.text, item.lang, playNextAudio);
+            } else if (item.type === 'wait') {
+                setTimeout(playNextAudio, item.ms);
+            } else if (item.type === 'action') {
+                item.fn();
+                playNextAudio();
+            }
+        }
+
+        function finishListening() {
+            if(synth) synth.cancel();
+            currentPhase = 'final';
+            
+            let listeningScore = 0;
+            listeningData.part1.forEach((q, i) => { if (userAnswers[`l1_${i}`] == q.a) listeningScore++; });
+            listeningData.part2.forEach((q, i) => { if (userAnswers[`l2_${i}`] == q.a) listeningScore++; });
+            listeningData.part3.forEach((q, i) => { if (userAnswers[`l3_${i}`] == q.a) listeningScore++; });
+
+            let readingScore = 0;
+            readingData.part1.forEach((q, i) => { if (userAnswers[`r1_${i}`] == q.a) readingScore++; });
+            readingData.part2.forEach((q, i) => { if (userAnswers[`r2_${i}`] == q.a) readingScore++; });
+            readingData.part3.forEach((q, i) => { if (userAnswers[`r3_${i}`] == q.a) readingScore++; });
+
+            document.getElementById('final-reading-score').innerText = readingScore;
+            document.getElementById('final-listening-score').innerText = listeningScore;
+            document.getElementById('total-score').innerText = readingScore + listeningScore;
+            
+            localStorage.removeItem('eiken5_mock_v5_state'); 
+            changePage('page-final-result');
+        }
+
+        function generateReview() {
+            let html = '';
+            let errorCount = 0;
+
+            const makeReviewBlock = (title, questionText, userAnswerText, correctAnswerText, scriptText = '') => {
+                errorCount++;
+                return `
+                <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-red-400">
+                    <h4 class="font-bold text-gray-700 mb-2 border-b pb-1">${title}</h4>
+                    <p class="mb-3 text-gray-800">${questionText.replace(/\n/g, '<br>')}</p>
+                    ${scriptText ? `<div class="bg-gray-100 p-3 rounded mb-3 text-sm font-mono text-gray-600">【放送された音声】<br>${scriptText}</div>` : ''}
+                    <div class="flex flex-col gap-1 text-sm">
+                        <p class="text-red-600">❌ あなたの解答： ${userAnswerText}</p>
+                        <p class="text-teal-600 font-bold">⭕ 正解： ${correctAnswerText}</p>
+                    </div>
+                </div>`;
+            };
+
+            const rData = [readingData.part1, readingData.part2, readingData.part3];
+            const rPrefixes = ['r1', 'r2', 'r3'];
+            const rTitles = ['大問1（短文の語句空所補充）', '大問2（会話文の文空所補充）', '大問3（日本文付き短文の語句整序）'];
+            
+            rData.forEach((part, pIdx) => {
+                part.forEach((q, i) => {
+                    const uAns = userAnswers[`${rPrefixes[pIdx]}_${i}`];
+                    if (uAns != q.a) {
+                        const uText = uAns !== undefined ? (pIdx === 2 ? q.choices[uAns] : `${Number(uAns)+1}. ${q.choices[uAns]}`) : '未解答';
+                        const aText = pIdx === 2 ? q.choices[q.a] : `${q.a+1}. ${q.choices[q.a]}`;
+                        html += makeReviewBlock(`筆記 ${rTitles[pIdx]} No.${i+1 + (pIdx===1?15:pIdx===2?20:0)}`, q.q, uText, aText);
+                    }
+                });
+            });
+
+            const lData = [listeningData.part1, listeningData.part2, listeningData.part3];
+            const lPrefixes = ['l1', 'l2', 'l3'];
+            const lTitles = ['第1部（応答文選択）', '第2部（会話の内容一致選択）', '第3部（文の内容一致選択）'];
+            
+            lData.forEach((part, pIdx) => {
+                part.forEach((q, i) => {
+                    const uAns = userAnswers[`${lPrefixes[pIdx]}_${i}`];
+                    if (uAns != q.a) {
+                        let uText = uAns !== undefined ? `${Number(uAns)+1}` : '未解答';
+                        let aText = `${q.a+1}`;
+                        if(pIdx === 1) { 
+                            uText = uAns !== undefined ? `${Number(uAns)+1}. ${q.choices[uAns]}` : '未解答';
+                            aText = `${q.a+1}. ${q.choices[q.a]}`;
+                        }
+                        
+                        const scriptText = q.script.map(s => s.t).join('<br>');
+                        const qText = pIdx === 0 || pIdx === 2 ? `イラスト状況: ${q.emoji}` : "対話と質問";
+                        html += makeReviewBlock(`リスニング ${lTitles[pIdx]} No.${i+1 + (pIdx===1?10:pIdx===2?15:0)}`, qText, uText, aText, scriptText);
+                    }
+                });
+            });
+
+            if(errorCount === 0) {
+                html = '<div class="text-center p-10 bg-teal-50 rounded-lg"><p class="text-2xl font-bold text-teal-600">🎉 全問正解です！素晴らしい！</p></div>';
+            }
+
+            document.getElementById('review-container').innerHTML = html;
+            changePage('page-review');
+        }
+
+        window.onload = () => {
+            renderQuestions();
+            initVoices();
+            loadState(); 
+        };
+    </script>
+</body>
+</html>
